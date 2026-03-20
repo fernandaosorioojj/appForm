@@ -1,45 +1,27 @@
 import sys
-from PyQt5.QtWidgets import QApplication, QStackedWidget
-
+import os
+from PyQt5.QtWidgets import QApplication
 from ui.login import Login
-from ui.formulario import Formulario
-from ui.preguntas import Preguntas
-from ui.admin_preguntas import AdminPreguntas
+from database.db import crear_tablas, insertar_usuarios_iniciales
 
+app = QApplication(sys.argv)
 
-if __name__ == "__main__":
-    app = QApplication(sys.argv)
+# 🔥 Inicializar base de datos
+crear_tablas()
+insertar_usuarios_iniciales()
 
-    stack = QStackedWidget()
+# 🎨 Cargar estilos (seguro)
+ruta_estilo = os.path.join(os.path.dirname(__file__), "assets", "styles.qss")
 
-    login = Login(on_login=None)
-    formulario = Formulario()
-    preguntas = Preguntas()
-    admin = AdminPreguntas()
+if os.path.exists(ruta_estilo):
+    with open(ruta_estilo, "r") as f:
+        app.setStyleSheet(f.read())
+else:
+    print("No se encontró styles.qss")
 
-    # 🔗 lógica de roles
-    def manejar_login(rol):
-        if rol == "admin":
-            stack.setCurrentWidget(admin)
-        else:
-            stack.setCurrentWidget(formulario)
+# 🔐 SIEMPRE EMPIEZA CON LOGIN
+window = Login()
+window.showMaximized()
 
-    login.on_login = manejar_login
-
-    # ➕ agregar vistas
-    stack.addWidget(login)
-    stack.addWidget(formulario)
-    stack.addWidget(preguntas)
-    stack.addWidget(admin)
-
-    # 👈 ESTA LÍNEA ES LA CLAVE
-    stack.setCurrentWidget(login)
-
-    stack.show()
-
-    # 🔗 formulario → preguntas
-    formulario.btn_continuar.clicked.connect(
-        lambda: [preguntas.cargar_preguntas(), stack.setCurrentWidget(preguntas)]
-    )
-
-    sys.exit(app.exec_())
+# Ejecutar app
+sys.exit(app.exec_())
